@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>
+    Dashboard - Little Learner
+  </title>
+    {% load static %}
+  <!--     Fonts and icons     -->
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+  <!-- Nucleo Icons -->
+  <link href="https://demos.creative-tim.com/argon-dashboard-pro/assets/css/nucleo-icons.css" rel="stylesheet" />
+  <link href="https://demos.creative-tim.com/argon-dashboard-pro/assets/css/nucleo-svg.css" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <script src="https://kit.fontawesome.com/42d5adcbca.js" crossorigin="anonymous"></script>
+  <!-- CSS Files -->
+  <link id="pagestyle" href="{% static 'assets/css/dashboard.css' %}" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+  <!-- Bootstrap Bundle with Popper -->
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.0.7/build/spline-viewer.js"></script>
+
+
+    <style>
+        body{
+            background-color: #3e367e !important;
+        }
+        .box-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 5px;
+  opacity: 0.8;
+}
+{#.top-box {#}
+{#    display: flex;#}
+{#    justify-content: space-between;#}
+{#    align-items: center;#}
+{#    background: #ffffff;#}
+{#    border-radius: 15px;#}
+{#    padding: 20px;#}
+{#    width: 90%;#}
+{#    max-width: 1200px;#}
+{#    margin: 20px auto; /* Centers the box */#}
+{#    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);#}
+{#}#}
+
+.container {
+    display: flex;
+    justify-content: center; /* Centering the card */
+    align-items: center; /* Aligning items */
+    min-height: 100vh; /* Full viewport height */
+}
+
+.card {
+    display: flex;
+    flex-direction: row; /* Side by side layout */
+    justify-content: space-between;
+    align-items: center;
+    width: 90%;
+    max-width: 1200px;
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 1rem;
+    padding: 2rem;
+}
+
+.left-content {
+    width: 50%;
+    padding: 20px;
+}
+
+.right-content {
+    width: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 25px;
+    overflow: hidden;
+}
+
+.right-content spline-viewer {
+    width: 100%;
+    height: 100%;
+}
+
+.title {
+  font-size: 2.2rem;
+  margin-bottom: 1rem;
+}
+
+.subtitle {
+  font-size: 1rem;
+  margin-bottom: 2rem;
+}
+
+.btn {
+  background: none;
+  border: none;
+  text-align: center;
+  font-size: 1rem;
+  color: whitesmoke;
+  background-color: #fa709a;
+  padding: 0.8rem 1.8rem;
+  border-radius: 2rem;
+  cursor: pointer;
+}
+
+.blob {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  background: linear-gradient(
+    180deg,
+    rgba(47, 184, 255,0.42) 31.77%,
+    #5c9df1 100%
+  );
+  mix-blend-mode: color-dodge;
+  -webkit-animation: move 25s infinite alternate;
+          animation: move 25s infinite alternate;
+  transition: 1s cubic-bezier(0.07, 0.8, 0.16, 1);
+}
+
+.blob:hover {
+  width: 520px;
+  height: 520px;
+  -webkit-filter: blur(30px);
+          filter: blur(30px);
+  box-shadow:
+    inset 0 0 0 5px rgba(255,255,255, 0.6),
+    inset 100px 100px 0 0px #fa709a,
+    inset 200px 200px 0 0px #784ba8,
+    inset 300px 300px 0 0px #2b86c5;
+}
+
+/* Styling the Card */
+.custom-card {
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 1rem;
+    margin-bottom: 3rem;
+    transition: transform 0.3s ease-in-out, background 0.3s ease-in-out;
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+}
+
+/* Circular Icon Container */
+.circle-icon {
+    width: 50px;
+    height: 50px;
+    margin-right: 15px;
+    background-color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #333;
+}
+
+/* Right Arrow */
+.arrow-icon {
+    font-size: 20px;
+    color: white;
+    transition: transform 0.3s ease-in-out;
+}
+
+/* Hover Effect */
+.custom-card:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.05);
+}
+
+.custom-card:hover .arrow-icon {
+    transform: translateX(5px);
+}
+
+/* 📱 Mobile and Tablet Adjustments */
+@media (max-width: 768px) {
+    /* Stack cards vertically */
+    .custom-card {
+        flex-direction: column;
+        text-align: center;
+        padding: 15px;
+    }
+
+    /* Reduce icon size */
+    .circle-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+
+    /* Adjust text alignment */
+    .text-content {
+        text-align: center;
+    }
+
+    /* Navbar Fix */
+    .navbar-brand img {
+        width: 120px;
+        height: auto;
+    }
+
+    /* Reduce font sizes */
+    .title {
+        font-size: 1.6rem;
+    }
+
+    .subtitle {
+        font-size: 0.8rem;
+    }
+}
+
+/* 📱 Smaller Mobile Screens */
+@media (max-width: 480px) {
+    .title {
+        font-size: 1.4rem;
+    }
+
+    .subtitle {
+        font-size: 0.75rem;
+    }
+
+    .custom-card {
+        width: 95%;
+    }
+
+    .circle-icon {
+        width: 35px;
+        height: 35px;
+        font-size: 14px;
+    }
+
+    .arrow-icon {
+        font-size: 16px;
+    }
+}
+
+
+@-webkit-keyframes move {
+  from {
+    transform: translate(-100px, -50px) rotate(-90deg);
+    border-radius: 24% 76% 35% 65% / 27% 36% 64% 73%;
+  }
+
+  to {
+    transform: translate(500px, 100px) rotate(-10deg);
+    border-radius: 76% 24% 33% 67% / 68% 55% 45% 32%;
+  }
+}
+
+@keyframes move {
+  from {
+    transform: translate(-100px, -50px) rotate(-90deg);
+    border-radius: 24% 76% 35% 65% / 27% 36% 64% 73%;
+  }
+
+  to {
+    transform: translate(500px, 100px) rotate(-10deg);
+    border-radius: 76% 24% 33% 67% / 68% 55% 45% 32%;
+  }
+}
+
+    </style>
+</head>
+
+<body class="g-sidenav-show">
+  <div class="min-height-300 position-absolute w-100"></div>
+  <main class="main-content position-relative border-radius-lg ">
+    <!-- Navbar -->
+    <nav class="navbar navbar-main navbar-expand-lg px-0 mx-4 shadow-none border-radius-xl " id="navbarBlur" data-scroll="false">
+        <div class="sidenav-header">
+      <i class="fas fa-times p-3 cursor-pointer text-secondary opacity-5 position-absolute end-0 top-0 d-none d-xl-none" aria-hidden="true" id="iconSidenav"></i>
+      <a class="navbar-brand m-0">
+        <img src="{% static 'Logo/logo_white.png' %}" width="150px" height="150px" class="navbar-brand-img h-100" alt="main_logo">
+      </a>
+    </div>
+      <div class="container-fluid py-1 px-3">
+        <div class="collapse navbar-collapse mt-sm-0 mt-2 me-md-0 me-sm-4" id="navbar">
+          <div class="ms-md-auto pe-md-3 d-flex align-items-center">
+          </div>
+          <ul class="navbar-nav  justify-content-end">
+            <li class="nav-item d-flex align-items-center">
+              <a href="{% url 'Child_Profiles' %}" class="nav-link text-white font-weight-bold px-0">
+                <i class="fa fa-user me-sm-1"></i>
+                <span class="d-sm-inline d-none">Logout</span>
+              </a>
+            </li>
+            <li class="nav-item d-xl-none ps-3 d-flex align-items-center">
+              <a href="{% url 'Settings' child.id %}" class="nav-link text-white p-0" id="iconNavbarSidenav">
+                <div class="sidenav-toggler-inner">
+                  <i class="sidenav-toggler-line bg-black"></i>
+                </div>
+              </a>
+            </li>
+            <li class="nav-item px-3 d-flex align-items-center">
+              <a href="{% url 'Settings' child.id %}" class="nav-link text-white p-0">
+                <i class="fa fa-cog fixed-plugin-button-nav cursor-pointer"></i>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- End Navbar -->
+    <div class="container-fluid py-4">
+        <div class="container">
+      <div class="card">
+        <div class="left-content">
+        <h2 class="text-white">Welcome to Little Learner</h2>
+        <p class="text-white">Explore interactive math lessons designed to engage young minds.</p>
+    </div>
+    <div class="right-content">
+        <spline-viewer url="{% static 'Images/3d1.spline' %}"></spline-viewer>
+    </div>
+      </div>
+      <div class="blob"></div>
+    </div>
+{#        <div class="top-box">#}
+{#    <div class="left-content">#}
+{#        <h2>Welcome to Little Learner</h2>#}
+{#        <p>Explore interactive math lessons designed to engage young minds.</p>#}
+{#    </div>#}
+{#    <div class="right-content">#}
+{#        <spline-viewer url="{% static 'Images/3d1.spline' %}"></spline-viewer>#}
+{#    </div>#}
+{#</div>#}
+{#        <div class="spline-container">#}
+{#    <spline-viewer url="{% static 'Images/3d1.spline' %}"></spline-viewer>#}
+{#</div>#}
+
+
+  <div class="row justify-content-center gx-0">  <!-- Fix horizontal spacing -->
+    <!-- Math - Beginner -->
+<div class="col-md-6 col-sm-12 mb-2 d-flex justify-content-center">
+  <div class="card custom-card">
+    <div class="card-body d-flex align-items-center justify-content-between">
+      <!-- Circular Icon -->
+      <div class="circle-icon">
+        <i class="fas fa-calculator"></i>
+      </div>
+      <!-- Text Content -->
+      <div class="text-content">
+          <a href="{% url 'Beginner' child.id %}" class="text-dark text-decoration-none">
+        <p class="text-sm text-uppercase font-weight-bold text-white">Math Adventure</p>
+        <h6 class="font-weight-bolder text-white">Beginner Level</h6>
+        <p class="text-white small">Start your math journey with fun and simple challenges!</p>
+               </a>
+      </div>
+      <!-- Right Arrow -->
+      <div class="arrow-icon">
+        <i class="fas fa-arrow-right"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Math - Intermediate -->
+<div class="col-md-6 col-sm-12 mb-2 d-flex justify-content-center">
+  <div class="card custom-card">
+    <div class="card-body d-flex align-items-center justify-content-between">
+      <div class="circle-icon">
+        <i class="fas fa-chart-line"></i>
+      </div>
+      <div class="text-content">
+          <a href="{% url 'Intermediate' child.id %}" class="text-dark text-decoration-none">
+        <p class="text-sm text-uppercase font-weight-bold text-white">Math Explorer</p>
+        <h6 class="font-weight-bolder text-white">Intermediate Level</h6>
+        <p class="text-white small">Take on trickier problems and sharpen your skills.</p>
+               </a>
+      </div>
+      <div class="arrow-icon">
+        <i class="fas fa-arrow-right"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Math - Expert -->
+<div class="col-md-6 col-sm-12 mb-2 d-flex justify-content-center">
+  <div class="card custom-card">
+    <div class="card-body d-flex align-items-center justify-content-between">
+      <div class="circle-icon">
+        <i class="fas fa-brain"></i>
+      </div>
+      <div class="text-content">
+          <a href="{% url 'Expert' child.id %}" class="text-dark text-decoration-none">
+        <p class="text-sm text-uppercase font-weight-bold text-white">Math Master</p>
+        <h6 class="font-weight-bolder text-white">Expert Level</h6>
+        <p class="text-white small">Challenge yourself with advanced puzzles and logic tests!</p>
+               </a>
+      </div>
+      <div class="arrow-icon">
+        <i class="fas fa-arrow-right"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Test - Beginner -->
+<div class="col-md-6 col-sm-12 mb-2 d-flex justify-content-center">
+  <div class="card custom-card">
+    <div class="card-body d-flex align-items-center justify-content-between">
+      <div class="circle-icon">
+        <i class="fas fa-pencil-alt"></i>
+      </div>
+      <div class="text-content">
+        <a href="{% url 'Animal' child.id %}" class="text-dark text-decoration-none">
+          <p class="text-sm text-uppercase font-weight-bold text-white">Animal Challenge</p>
+          <h6 class="font-weight-bolder text-white">Animal Test</h6>
+          <p class="text-white small">See how much you've learned with fun quizzes!</p>
+        </a>
+      </div>
+      <div class="arrow-icon">
+        <i class="fas fa-arrow-right"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  </div>
+</div>
+
+  </main>
+</body>
+
+</html>

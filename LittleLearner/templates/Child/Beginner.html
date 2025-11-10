@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Dashboard - Little Learner</title>
+  {% load static %}
+  <!-- Fonts and Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/42d5adcbca.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.6"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+  <link id="pagestyle" href="{% static 'assets/css/dashboard.css' %}" rel="stylesheet" />
+  <style>
+:root {
+  --primary-color: #7754ff;
+  --secondary-color: #ff6584;
+  --light-purple: #f7f5ff;
+  --dark-purple: #4f3fc1;
+  --gradient-bg: linear-gradient(135deg, #7754ff 0%, #8e6fff 100%);
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: #c6abff;
+  margin: 0;
+  padding: 0;
+  color: #4a4a4a;
+}
+
+.top-gradient {
+  background: var(--gradient-bg);
+  height: 240px;
+  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+
+.navbar {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+
+.navbar-icon {
+  font-size: 2rem;
+  margin-right: 0.5rem;
+}
+
+.main-card {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(119, 84, 255, 0.1);
+  padding: 2rem;
+  margin-top: 2rem;
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 5;
+}
+
+.main-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(119, 84, 255, 0.15);
+}
+
+.question-card {
+  background: white;
+  border-radius: 20px;
+  padding: 2rem;
+  margin-top: 2rem;
+  position: relative;
+  overflow: hidden;
+  z-index: 5;
+}
+
+.question-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  background: var(--gradient-bg);
+}
+
+.question-title {
+  font-weight: 700;
+  color: var(--primary-color);
+  margin-bottom: 1.5rem;
+  font-size: 2rem;
+}
+
+.question-subtitle {
+  color: #6c757d;
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+}
+
+#animals-container {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  margin: 0 auto;
+  perspective: 1000px;
+  z-index: 1;
+  margin-bottom: 50px; /* Add space below the container */
+}
+
+.animal-scene {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform-style: preserve-3d;
+}
+
+.animal {
+  position: absolute;
+  font-size: 80px;
+  /* Don't modify top/left as those are set by JS */
+  transform-origin: center;
+  opacity: 0;
+  filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.2));
+  z-index: 1;
+  /* We keep absolute positioning but don't override the JS-set coordinates */
+}
+
+.animal img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-style: preserve-3d;
+  transition: all 0.3s ease;
+}
+
+.animal:hover {
+  transform: scale(1.1);
+  z-index: 6;
+}
+
+.predicted-number-container {
+  background: var(--light-purple);
+  border-radius: 15px;
+  padding: 1.5rem;
+  margin-top: 2rem;
+  border-left: 5px solid var(--primary-color);
+  position: relative;
+  z-index: 5;
+}
+
+.predicted-label {
+  font-weight: 600;
+  color: #6c757d;
+  margin-bottom: 0.5rem;
+}
+
+.predicted-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.progress-container {
+  margin-top: 2rem;
+  position: relative;
+  z-index: 5;
+}
+
+.progress {
+  height: 10px;
+  border-radius: 10px;
+  background: #e9ecef;
+  overflow: hidden;
+}
+
+.progress-bar {
+  background: var(--gradient-bg);
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.5s ease;
+}
+
+.btn-primary {
+  background: var(--gradient-bg);
+  border: none;
+  border-radius: 50px;
+  padding: 0.75rem 2rem;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(119, 84, 255, 0.3);
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 5;
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(119, 84, 255, 0.4);
+}
+
+.correct-answer {
+  background: #d4edda;
+  border-left: 5px solid #28a745;
+  padding: 1rem;
+  border-radius: 10px;
+  margin-top: 1rem;
+  color: #155724;
+  font-weight: 600;
+  animation: fadeIn 0.5s ease;
+  position: relative;
+  z-index: 5;
+}
+
+.wrong-answer {
+  background: #f8d7da;
+  border-left: 5px solid #dc3545;
+  padding: 1rem;
+  border-radius: 10px;
+  margin-top: 1rem;
+  color: #721c24;
+  font-weight: 600;
+  animation: fadeIn 0.5s ease;
+  position: relative;
+  z-index: 5;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(119, 84, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: var(--primary-color);
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.badge {
+  background: var(--light-purple);
+  color: var(--primary-color);
+  padding: 0.5rem 1rem;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.badge-level {
+  background: var(--primary-color);
+  color: white;
+}
+
+.completion-container {
+  text-align: center;
+  padding: 3rem 0;
+  position: relative;
+  z-index: 5;
+}
+
+.completion-icon {
+  font-size: 5rem;
+  color: var(--primary-color);
+  margin-bottom: 1rem;
+}
+
+.completion-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--primary-color);
+  margin-bottom: 1rem;
+}
+
+.completion-subtitle {
+  font-size: 1.2rem;
+  color: #6c757d;
+  margin-bottom: 2rem;
+}
+
+.animal-3d {
+  transform-style: preserve-3d;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0% { transform: translateZ(0px) rotateY(0deg); }
+  50% { transform: translateZ(10px) rotateY(10deg); }
+  100% { transform: translateZ(0px) rotateY(0deg); }
+}
+
+.popIn {
+  animation: popIn 0.5s ease-out forwards;
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.5); }
+  70% { transform: scale(1.1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+  </style>
+</head>
+
+<body>
+  <div class="top-gradient"></div>
+  <main class="container py-4">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg px-0 mb-4">
+      <div class="container-fluid py-2 px-0">
+        <div class="navbar-brand">
+          <span class="navbar-icon">🧠</span>
+          Little Learner
+          <span class="badge badge-level ml-2">Beginner</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="row">
+      <div class="col-lg-12">
+        <div class="main-card">
+          <div class="text-center">
+            <h1 class="question-title">Beginner Level Test</h1>
+            <p class="question-subtitle">Count the animals and say your answer out loud!</p>
+
+            <div class="progress-container mb-4">
+              <div class="d-flex justify-content-between mb-2">
+                <small>Progress</small>
+                <small id="progress-text">0%</small>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div id="question-display" class="animate__animated animate__fadeIn">
+              <div class="question-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                  <div>
+                    <span class="badge">Question <span id="current-question">1</span>/<span id="total-questions">0</span></span>
+                  </div>
+                </div>
+                    <br>
+                <br>  <br>
+                <br>
+                                      <br>
+
+                   <br>  <br>
+                <br>
+                                      <br>
+                <br>  <br>
+                <br>
+                <div id="animals-container" class="animal-scene">
+                  <!-- Animals will be dynamically added here -->
+                </div>
+
+                <div id="result-container" class="mt-4" style="display: none;">
+                  <!-- Result will be shown here -->
+                </div>
+              </div>
+
+              <div class="predicted-number-container">
+                <p class="predicted-label">Your answer:</p>
+                <p class="predicted-value" id="predicted-number">Waiting...</p>
+              </div>
+            </div>
+
+            <div id="completion-container" class="completion-container" style="display: none;">
+              <div class="completion-icon">🎉</div>
+              <h2 class="completion-title">Test Completed!</h2>
+              <p class="completion-subtitle">Great job! You've completed the Beginner Level Test test.</p>
+              <p>You got <span id="correct-count">0</span> out of <span id="total-count">0</span> correct!</p>
+              <button class="btn btn-primary mt-3" hx-get="/dashboard/" hx-target="body">Back to Dashboard</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- JavaScript Section -->
+  <script>
+    let currentQuestionIndex = 0;
+    let questions = [];
+    let correctAnswers = 0;
+    let answeredQuestions = [];
+    let child_id = {{ child.id }};
+    let level = {{ level }};
+    let countdownInterval;
+    let isListening = false;
+
+
+    // Fetch questions with HTMX
+    const fetchQuestions = () => {
+      document.getElementById('question-display').classList.add('animate__fadeIn');
+
+      fetch(`/get_questions/${child_id}/${level}/`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.questions) {
+            questions = data.questions;
+            document.getElementById('total-questions').textContent = questions.length;
+            displayQuestion();
+          } else {
+            console.error('Error fetching questions:', data.error);
+            showError('Could not load questions. Please try again.');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          showError('Network error. Please check your connection.');
+        });
+    };
+
+    const updateProgress = () => {
+      const progress = (currentQuestionIndex / questions.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+      document.getElementById('progress-text').textContent = `${Math.round(progress)}%`;
+      document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+    };
+
+    const generateAnimals = (num) => {
+        const container = document.getElementById('animals-container');
+        container.innerHTML = ""; // Clear previous animals
+
+        // List of animals
+        const animalOptions = [
+            { emoji: "🦜", name: "bird" },
+            { emoji: "🐈", name: "cat" },
+            { emoji: "🐄", name: "cow" },
+            { emoji: "🦌", name: "deer" },
+            { emoji: "🐕", name: "dog" },
+            { emoji: "🐘", name: "elephant" },
+            { emoji: "🐐", name: "goat" },
+            { emoji: "🐎", name: "horse" },
+            { emoji: "🦉", name: "owl" },
+            { emoji: "🦓", name: "zebra" }
+        ];
+
+        // Pick a random animal type
+        const selectedAnimal = animalOptions[Math.floor(Math.random() * animalOptions.length)];
+        const selectedAnimalEmoji = selectedAnimal.emoji;
+        const selectedAnimalName = selectedAnimal.name;
+
+    // Adjust circle radius dynamically
+        const baseRadius = 100;
+        const radius = baseRadius + (num > 5 ? (num - 5) * 15 : 0);
+        const centerX = 150; // Center X of the circle (same as container width / 2
+
+        for (let i = 0; i < num; i++) {
+            let animal = document.createElement("div");
+            animal.classList.add("animal");
+            animal.innerHTML = selectedAnimalEmoji;
+
+            // Calculate position in a circular layout
+            const angle = (i * (360 / num)) * (Math.PI / 180); // Convert degrees to radians
+            const x = centerX + radius * Math.cos(angle) - 40; // Offset by half width of ball
+            const y = radius * Math.sin(angle) - 40; // Offset by half height of ball
+
+            // Adjust positioning relative to center
+            animal.style.left = `${x}px`;
+            animal.style.top = `${y}px`;
+
+            // Animation
+            animal.style.opacity = "0";
+            animal.style.animation = `popIn 0.5s ease-out forwards`;
+            animal.style.animationDelay = `${i * 0.1}s`;
+
+            container.appendChild(animal);
+        }
+
+        // Speak out question
+
+        return selectedAnimalName;
+    };
+
+
+    let mediaRecorder;
+    let audioChunks = [];
+
+
+
+
+        {#const startRecording = () => {#}
+        {#    navigator.mediaDevices.getUserMedia({ audio: true })#}
+        {#        .then(stream => {#}
+        {#            let mediaRecorder = new MediaRecorder(stream);#}
+        {#            let audioChunks = [];#}
+        {#            mediaRecorder.start();#}
+        {##}
+        {#            mediaRecorder.ondataavailable = event => {#}
+        {#                audioChunks.push(event.data);#}
+        {#            };#}
+        {##}
+        {#            mediaRecorder.onstop = () => {#}
+        {#                const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });#}
+        {#                sendAudioToBackend(audioBlob);#}
+        {#            };#}
+        {##}
+        {#            setTimeout(() => mediaRecorder.stop(), 5000);#}
+        {#        })#}
+        {#        .catch(error => console.error("Error accessing microphone:", error));#}
+
+
+    const playSpeech = (text) => {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.onend = sendAudioToBackend;
+        window.speechSynthesis.speak(utterance);
+    };
+
+    const displayQuestion = () => {
+      // Reset status
+      isListening = false;
+      document.getElementById('predicted-number').textContent = 'Waiting...';
+      document.getElementById('result-container').style.display = 'none';
+
+      updateProgress();
+
+      if (currentQuestionIndex < questions.length) {
+        const questionData = questions[currentQuestionIndex];
+        const text = generateAnimals(parseInt(questionData.question));
+        playSpeech(`How many ${text}s are these?`);
+      } else {
+        submitTestResults();
+        showCompletionScreen();
+      }
+    };
+    // Show result
+
+     const sendAudioToBackend = () => {
+    const formData = new FormData();
+    {#formData.append('audio', audioBlob);#}
+    const resultContainer = document.getElementById('result-container');
+    resultContainer.style.display = 'none';
+
+    fetch('/record_audio/', {
+        method: 'POST',
+        body: formData,
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('predicted-number').textContent = data.predicted_number;
+
+        // Store correct answer count
+        const questionData = questions[currentQuestionIndex];
+                if (data.predicted_number === questionData.answer || data.predicted_number.toString().includes(questionData.answer.toString())) {
+                correctAnswers++;
+                resultContainer.innerHTML = '<div class="correct-answer animate__animated animate__fadeIn"><i class="fas fa-check-circle mr-2"></i> Correct Answer!</div>';
+                var text = "Correct Answer";
+                const utterance = new SpeechSynthesisUtterance(text);
+                window.speechSynthesis.speak(utterance);
+            }
+            else {
+                var text = `Wrong Answer. The right answer is ${questionData.answer}`;
+                const utterance = new SpeechSynthesisUtterance(text);
+                window.speechSynthesis.speak(utterance);
+                resultContainer.innerHTML = `<div class="wrong-answer animate__animated animate__fadeIn"><i class="fas fa-times-circle mr-2"></i> The right answer is ${questionData.answer}</div>`;
+
+            }
+            answeredQuestions.push(questionData.id);
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                displayQuestion();
+            }, 4000);
+        })
+        .catch(error => console.error('Error:', error));
+
+};
+
+
+    {#const sendAudioToBackend = (audioBlob) => {#}
+    {#    const resultContainer = document.getElementById('result-container');#}
+    {#    resultContainer.style.display = 'block';#}
+    {#    const formData = new FormData();#}
+    {#    formData.append('audio', audioBlob);#}
+    {##}
+    {#    fetch('/Test/recognize/', {#}
+    {#        method: 'POST',#}
+    {#        body: formData,#}
+    {#    })#}
+    {#    .then(response => response.json())#}
+    {#    .then(data => {#}
+    {#        document.getElementById('predicted-number').textContent = data.predicted_number;#}
+    {##}
+    {#        // Store correct answer count#}
+    {#        const questionData = questions[currentQuestionIndex];#}
+    {#        if (data.predicted_number === questionData.answer) {#}
+    {#            correctAnswers++;#}
+    {#            resultContainer.innerHTML = '<div class="correct-answer animate__animated animate__fadeIn"><i class="fas fa-check-circle mr-2"></i> Correct Answer!</div>';#}
+    {#            var text = "Correct Answer";#}
+    {#            const utterance = new SpeechSynthesisUtterance(text);#}
+    {#            window.speechSynthesis.speak(utterance);#}
+    {#        }#}
+    {#        else {#}
+    {#            resultContainer.innerHTML = `<div class="wrong-answer animate__animated animate__fadeIn"><i class="fas fa-times-circle mr-2"></i> The right answer is ${questionData.answer}</div>`;#}
+    {#            var text = `Wrong Answer. The right answer is ${questionData.answer}`;#}
+    {#            const utterance = new SpeechSynthesisUtterance(text);#}
+    {#            window.speechSynthesis.speak(utterance);#}
+    {#        }#}
+    {#        answeredQuestions.push(questionData.id);#}
+    {##}
+    {#        setTimeout(() => {#}
+    {#            currentQuestionIndex++;#}
+    {#            displayQuestion();#}
+    {#        }, 4000);#}
+    {#    })#}
+    {#    .catch(error => console.error('Error:', error));#}
+
+    const submitTestResults = () => {
+        fetch(`/submit_test/${child_id}/${level}/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                correct_answers: correctAnswers,
+                question_ids: answeredQuestions
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('Test results saved:', data);
+        })
+        .catch(error => console.error('Error saving results:', error));
+    };
+    const showCompletionScreen = () => {
+      document.getElementById('question-display').style.display = 'none';
+      document.getElementById('completion-container').style.display = 'block';
+      document.getElementById('correct-count').textContent = correctAnswers;
+      document.getElementById('total-count').textContent = questions.length;
+
+      const utterance = new SpeechSynthesisUtterance(`Test completed! You got ${correctAnswers} out of ${questions.length} correct!`);
+      window.speechSynthesis.speak(utterance);
+    };
+
+    const showError = (message) => {
+      alert(message);
+    };
+
+    const welcome = () => {
+      const utterance = new SpeechSynthesisUtterance("Welcome to Little Learner's Beginner Level. I will ask a question and judge your response");
+      window.speechSynthesis.speak(utterance);
+
+      setTimeout(() => {
+        fetchQuestions();
+      }, 6000);
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      welcome();
+    });
+  </script>
+</body>
+</html>

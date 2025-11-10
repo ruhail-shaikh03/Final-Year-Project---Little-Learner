@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>
+    Dashboard - Little Learner
+  </title>
+  {% load static %}
+  <!-- Fonts and Icons -->
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/42d5adcbca.js" crossorigin="anonymous"></script>
+  <link id="pagestyle" href="{% static 'assets/css/dashboard.css' %}" rel="stylesheet" />
+</head>
+
+<body class="g-sidenav-show bg-gray-100">
+  <div class="min-height-300 bg-dark position-absolute w-100"></div>
+  <main class="main-content position-relative border-radius-lg">
+    <!-- Navbar -->
+    <nav class="navbar navbar-main navbar-expand-lg px-0 mx-4 shadow-none border-radius-xl" id="navbarBlur" data-scroll="false">
+      <div class="container-fluid py-1 px-3">
+        <h6 class="font-weight-bolder text-white mb-0">Test</h6>
+      </div>
+    </nav>
+    <!-- End Navbar -->
+    <div class="container-fluid py-4">
+      <div class="row">
+        <div class="col-xl-12 col-sm-12 mb-xl-0 mb-4">
+          <div class="card">
+            <div class="card-body">
+              <div class="text-center">
+                <h3 id="number-display" class="font-weight-bold"></h3>
+                <h1>Number Recognition</h1>
+                  <p id="number-display">Number: <span id="number">5</span></p>
+                  <p id="predicted-number-display">Predicted Number: <span id="predicted-number">N/A</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- JavaScript Section -->
+  <script>
+    const questions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; // List of numbers to recognize
+    let currentQuestionIndex = 0;
+
+    const displayQuestion = () => {
+        if (currentQuestionIndex < questions.length) {
+            document.getElementById('number').textContent = questions[currentQuestionIndex];
+            document.getElementById('predicted-number').textContent = 'N/A';
+            playSpeech(questions[currentQuestionIndex].toString());
+        } else {
+            document.getElementById('number-display').textContent = "Test Completed!";
+        }
+    };
+
+    const playSpeech = (text) => {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.onend = startRecording;
+        window.speechSynthesis.speak(utterance);
+    };
+
+    const startRecording = () => {
+        navigator.mediaDevices.getUserMedia({ audio: true })
+            .then(stream => {
+                let mediaRecorder = new MediaRecorder(stream);
+                let audioChunks = [];
+                mediaRecorder.start();
+
+                mediaRecorder.ondataavailable = event => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    sendAudioToBackend(audioBlob);
+                };
+
+                setTimeout(() => mediaRecorder.stop(), 5000);
+            })
+            .catch(error => console.error("Error accessing microphone:", error));
+    };
+
+    const sendAudioToBackend = (audioBlob) => {
+        const formData = new FormData();
+        formData.append('audio', audioBlob);
+
+        fetch('/Test/recognize/', {
+            method: 'POST',
+            body: formData,
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('predicted-number').textContent = data.predicted_number;
+            setTimeout(() => {
+                currentQuestionIndex++;
+                displayQuestion();
+            }, 2000); // Move to the next question after 2 seconds
+        })
+        .catch(error => console.error('Error:', error));
+    };
+
+    displayQuestion();
+
+  </script>
+</body>
+
+</html>

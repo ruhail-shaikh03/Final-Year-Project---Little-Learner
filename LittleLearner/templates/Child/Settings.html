@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>
+    Dashboard - Little Learner
+  </title>
+  {% load static %}
+  <!-- Fonts and icons -->
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+  <!-- Nucleo Icons -->
+  <link href="https://demos.creative-tim.com/argon-dashboard-pro/assets/css/nucleo-icons.css" rel="stylesheet" />
+  <link href="https://demos.creative-tim.com/argon-dashboard-pro/assets/css/nucleo-svg.css" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <script src="https://kit.fontawesome.com/42d5adcbca.js" crossorigin="anonymous"></script>
+  <!-- CSS Files -->
+  <link id="pagestyle" href="{% static 'assets/css/dashboard.css' %}" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* Custom Styles */
+    .profile-card {
+      background-color: #ffffff;
+      border-radius: 15px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      padding: 2rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #495057;
+    }
+
+    .form-control {
+      border-radius: 8px;
+      border: 1px solid #ced4da;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      width: 100%;
+      max-width: 100%;
+      margin-bottom: 1rem;
+    }
+
+    .form-control:focus {
+      border-color: #80bdff;
+      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    .btn-primary {
+      background-color: #007bff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: #0056b3;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .form-header h2 {
+      color: #343a40;
+      font-weight: 700;
+    }
+
+    .chart-container {
+      margin-top: 2rem;
+      padding: 1rem;
+      background-color: #ffffff;
+      border-radius: 15px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .chart-title {
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #343a40;
+    }
+
+    .table-container {
+      margin-top: 2rem;
+      padding: 1rem;
+      background-color: #ffffff;
+      border-radius: 15px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .table-title {
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #343a40;
+    }
+  </style>
+</head>
+
+<body class="g-sidenav-show bg-gray-100">
+  <div class="min-height-300 bg-dark position-absolute w-100"></div>
+  <main class="main-content position-relative border-radius-lg">
+    <!-- Navbar -->
+    <nav class="navbar navbar-main navbar-expand-lg px-0 mx-4 shadow-none border-radius-xl" id="navbarBlur" data-scroll="false">
+      <div class="sidenav-header">
+        <i class="fas fa-times p-3 cursor-pointer text-secondary opacity-5 position-absolute end-0 top-0 d-none d-xl-none" aria-hidden="true" id="iconSidenav"></i>
+        <a class="navbar-brand m-0" href="https://demos.creative-tim.com/argon-dashboard/pages/dashboard.html" target="_blank">
+          <img src="{% static 'Logo/t2.png' %}" width="100px" height="100px" class="navbar-brand-img h-100" alt="main_logo">
+          <span class="ms-1 font-weight-bold">Little Learner</span>
+        </a>
+      </div>
+      <div class="container-fluid py-1 px-3">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb bg-transparent mb-0 pb-0 pt-1 px-0 me-sm-6 me-5">
+            <li class="breadcrumb-item text-sm"><a class="opacity-5 text-white" href="">Pages</a></li>
+            <li class="breadcrumb-item text-sm"><a class="opacity-5 text-white" href="">Dashboard</a></li>
+            <li class="breadcrumb-item text-sm text-white active" aria-current="page">Settings</li>
+          </ol>
+          <h6 class="font-weight-bolder text-white mb-0">Settings</h6>
+        </nav>
+        <div class="collapse navbar-collapse mt-sm-0 mt-2 me-md-0 me-sm-4" id="navbar">
+          <div class="ms-md-auto pe-md-3 d-flex align-items-center">
+          </div>
+          <ul class="navbar-nav justify-content-end">
+            <li class="nav-item d-flex align-items-center">
+              <a href="{% url 'Child_Profiles' %}" class="nav-link text-white font-weight-bold px-0">
+                <i class="fa fa-user me-sm-1"></i>
+                <span class="d-sm-inline d-none">Logout</span>
+              </a>
+            </li>
+            <li class="nav-item d-xl-none ps-3 d-flex align-items-center">
+              <a href="" class="nav-link text-white p-0" id="iconNavbarSidenav">
+                <div class="sidenav-toggler-inner">
+                  <i class="sidenav-toggler-line bg-white"></i>
+                </div>
+              </a>
+            </li>
+            <li class="nav-item px-3 d-flex align-items-center">
+              <a href="javascript:;" class="nav-link text-white p-0">
+                <i class="fa fa-cog fixed-plugin-button-nav cursor-pointer"></i>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- End Navbar -->
+    <div class="container-fluid py-4">
+      <div class="row justify-content-center">
+        <div class="col-md-8">
+          <div class="profile-card">
+            <div class="form-header">
+              <h2>Child Profile</h2>
+              <p class="text-muted">Update your profile information below.</p>
+            </div>
+            <form method="post" action="{% url 'Settings' child.id %}">
+              {% csrf_token %}
+              <div class="form-group">
+                <label for="id_first_name" class="form-label">First Name</label>
+                <input type="text" class="form-control" id="id_first_name" name="first_name" value="{{ form.first_name.value }}">
+              </div>
+              <div class="form-group">
+                <label for="id_last_name" class="form-label">Last Name</label>
+                <input type="text" class="form-control" id="id_last_name" name="last_name" value="{{ form.last_name.value }}">
+              </div>
+              <div class="form-group">
+                <label for="id_age" class="form-label">Age</label>
+                <input type="number" class="form-control" id="id_age" name="age" value="{{ form.age.value }}">
+              </div>
+              <div class="form-group">
+                <label for="id_level" class="form-label">Level</label>
+                <select class="form-control" id="id_level" name="level">
+                  {% for value, label in form.level.field.choices %}
+                    <option value="{{ value }}" {% if form.level.value == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="form-group text-center">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphs Section -->
+      <div class="row justify-content-center mt-5">
+        <div class="col-md-8">
+          <div class="chart-container">
+            <h3 class="chart-title">Beginner Level Scores</h3>
+            <canvas id="beginnerChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="row justify-content-center mt-4">
+        <div class="col-md-8">
+          <div class="chart-container">
+            <h3 class="chart-title">Intermediate Level Scores</h3>
+            <canvas id="intermediateChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="row justify-content-center mt-4">
+        <div class="col-md-8">
+          <div class="chart-container">
+            <h3 class="chart-title">Expert Level Scores</h3>
+            <canvas id="expertChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Test Table Section -->
+      <div class="row justify-content-center mt-5">
+        <div class="col-md-10">
+          <div class="table-container">
+            <h3 class="table-title">All Tests Taken</h3>
+            <table class="table table-bordered table-striped">
+              <thead>
+                <tr>
+                  <th>Level</th>
+                  <th>Score</th>
+                  <th>Date Taken</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for test in tests %}
+                  <tr>
+                    <td>{{ test.level }}</td>
+                    <td>{{ test.score }}</td>
+                    <td>{{ test.date|date:"Y-m-d" }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Fetch data from Django context
+    const beginnerData = {{ beginner_scores|safe }};
+    const intermediateData = {{ intermediate_scores|safe }};
+    const expertData = {{ expert_scores|safe }};
+
+    // Beginner Level Chart
+    const beginnerCtx = document.getElementById('beginnerChart').getContext('2d');
+    new Chart(beginnerCtx, {
+      type: 'line',
+      data: {
+        labels: beginnerData.labels,
+        datasets: [{
+          label: 'Beginner Scores',
+          data: beginnerData.scores,
+          borderColor: '#007bff',
+          tension: 0.1,
+        }]
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true,
+          }
+        }
+      }
+    });
+
+    // Intermediate Level Chart
+    const intermediateCtx = document.getElementById('intermediateChart').getContext('2d');
+    new Chart(intermediateCtx, {
+      type: 'line',
+      data: {
+        labels: intermediateData.labels,
+        datasets: [{
+          label: 'Intermediate Scores',
+          data: intermediateData.scores,
+          borderColor: '#28a745',
+          tension: 0.1,
+        }]
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true,
+          }
+        }
+      }
+    });
+
+    // Expert Level Chart
+    const expertCtx = document.getElementById('expertChart').getContext('2d');
+    new Chart(expertCtx, {
+      type: 'line',
+      data: {
+        labels: expertData.labels,
+        datasets: [{
+          label: 'Expert Scores',
+          data: expertData.scores,
+          borderColor: '#dc3545',
+          tension: 0.1,
+        }]
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true,
+          }
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>

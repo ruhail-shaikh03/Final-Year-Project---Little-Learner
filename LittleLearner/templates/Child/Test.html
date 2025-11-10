@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>
+    Dashboard - Little Learner
+  </title>
+  {% load static %}
+  <!-- Fonts and Icons -->
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/42d5adcbca.js" crossorigin="anonymous"></script>
+  <link id="pagestyle" href="{% static 'assets/css/dashboard.css' %}" rel="stylesheet" />
+  <style>
+    #balls-container {
+    position: relative;
+    width: 300px;  /* Adjust based on the number of balls */
+    height: 300px; /* Adjust to make a perfect circle */
+    margin: 0 auto;
+}
+
+.ball {
+    width: 80px;
+    height: 80px;
+    background-color: red;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-origin: center;
+    opacity: 0;
+    animation: popIn 0.5s ease-out forwards;
+}
+
+@keyframes popIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+    </style>
+
+</head>
+
+<body class="g-sidenav-show bg-gray-100">
+  <div class="min-height-300 bg-dark position-absolute w-100"></div>
+  <main class="main-content position-relative border-radius-lg">
+    <!-- Navbar -->
+    <nav class="navbar navbar-main navbar-expand-lg px-0 mx-4 shadow-none border-radius-xl" id="navbarBlur" data-scroll="false">
+      <div class="container-fluid py-1 px-3">
+        <h6 class="font-weight-bolder text-white mb-0">Test</h6>
+      </div>
+    </nav>
+    <!-- End Navbar -->
+    <div class="container-fluid py-4">
+      <div class="row">
+        <div class="col-xl-12 col-sm-12 mb-xl-0 mb-4">
+          <div class="card">
+            <div class="card-body">
+              <div class="text-center">
+                <h3 id="number-display" class="font-weight-bold"></h3>
+                <h1>Number Recognition</h1>
+                  <p id="number-display">Number: <span id="number">5</span></p>
+                  <div id="balls-container" style="display: flex; gap: 5px; justify-content: center; margin-top: 20px;"></div>
+
+                  <br>
+                  <br>
+                  <p id="predicted-number-display">Predicted Number: <span id="predicted-number">N/A</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- JavaScript Section -->
+  <script>
+    let currentQuestionIndex = 0;
+let questions = [];
+let correctAnswers = 0;
+let answeredQuestions = [];
+let child_id = {{ child.id }}
+let level = {{ child.level }};
+
+const fetchQuestions = () => {
+    fetch(`/get_questions/${child_id}/${level}/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.questions) {
+                questions = data.questions;
+                displayQuestion();
+            } else {
+                console.error('Error fetching questions:', data.error);
+            }
+        })
+        .catch(error => console.error('Error:', error));
+};
+const generateBalls = (num) => {
+    const container = document.getElementById('balls-container');
+    container.innerHTML = ""; // Clear previous balls
+
+    const radius = 120; // Radius of the circular layout
+    const centerX = 150; // Center X of the circle (same as container width / 2)
+    const centerY = 150; // Center Y of the circle (same as container height / 2)
+
+    for (let i = 0; i < num; i++) {
+        let ball = document.createElement("div");
+        ball.classList.add("ball");
+
+        // Calculate angle and position
+        const angle = (i * (360 / num)) * (Math.PI / 180); // Convert degrees to radians
+        const x = centerX + radius * Math.cos(angle) - 40; // Offset by half width of ball
+        const y = centerY + radius * Math.sin(angle) - 40; // Offset by half height of ball
+
+        ball.style.left = `${x}px`;
+        ball.style.top = `${y}px`;
+
+        // Delay animation for each ball
+        ball.style.animationDelay = `${i * 0.1}s`;
+
+        container.appendChild(ball);
+    }
+};
+let mediaRecorder;
+let audioChunks = [];
+
+{#const startRecording = () => {#}
+{#        navigator.mediaDevices.getUserMedia({ audio: true })#}
+{#            .then(stream => {#}
+{#                let mediaRecorder = new MediaRecorder(stream);#}
+{#                let audioChunks = [];#}
+{#                mediaRecorder.start();#}
+{##}
+{#                mediaRecorder.ondataavailable = event => {#}
+{#                    audioChunks.push(event.data);#}
+{#                };#}
+{##}
+{#                mediaRecorder.onstop = () => {#}
+{#                    const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });#}
+{#                    sendAudioToBackend(audioBlob);#}
+{#                };#}
+{##}
+{#                setTimeout(() => mediaRecorder.stop(), 5000);#}
+{#            })#}
+{#            .catch(error => console.error("Error accessing microphone:", error));#}
+{#    };#}
+const playSpeech = (text) => {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.onend = sendAudioToBackend;
+        window.speechSynthesis.speak(utterance);
+    };
+const displayQuestion = () => {
+    if (currentQuestionIndex < questions.length) {
+        const questionData = questions[currentQuestionIndex];
+        document.getElementById('number').textContent = questionData.question;
+        document.getElementById('predicted-number').textContent = 'N/A';
+        generateBalls(parseInt(questionData.question));
+        playSpeech(questionData.question);
+    } else {
+        submitTestResults();
+        document.getElementById('number-display').textContent = "Test Completed!";
+        document.getElementById('balls-container').innerHTML = "";
+    }
+};
+
+const sendAudioToBackend = () => {
+    const formData = new FormData();
+    {#formData.append('audio', audioBlob);#}
+
+    fetch('/record_audio/', {
+        method: 'POST',
+        body: formData,
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('predicted-number').textContent = data.predicted_number;
+
+        // Store correct answer count
+        const questionData = questions[currentQuestionIndex];
+        if (data.predicted_number === questionData.answer) {
+            correctAnswers++;
+        }
+        answeredQuestions.push(questionData.id);
+
+        setTimeout(() => {
+            currentQuestionIndex++;
+            displayQuestion();
+        }, 2000);
+    })
+    .catch(error => console.error('Error:', error));
+};
+
+const submitTestResults = () => {
+    fetch(`/submit_test/${child_id}/${level}/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            correct_answers: correctAnswers,
+            question_ids: answeredQuestions
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log('Test results saved:', data);
+    })
+    .catch(error => console.error('Error saving results:', error));
+};
+
+fetchQuestions();
+
+  </script>
+</body>
+
+</html>
